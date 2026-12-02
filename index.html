@@ -20,7 +20,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,-apple-s
 [dir=rtl] body{font-family:"IBM Plex Sans Arabic",Inter,system-ui,sans-serif}
 [lang=ar]{font-family:"IBM Plex Sans Arabic",Inter,system-ui,sans-serif}
 .sheet .acts{display:flex;flex-wrap:wrap;gap:10px}
-#sheetBody[dir=rtl]>.eye:first-child{margin-right:56px}
+.lt{display:flex;justify-content:flex-start;margin:0 56px 6px 0}
+.lt .seg{margin-bottom:0}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 :focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:10px}
@@ -219,14 +220,20 @@ const CONFIG = {
 /* ===== Projects: add one object per project =====
 { cat:"HR", title:"...", blurb:"...", img:"images/p1.png", tools:["Power BI","SQL","DAX"], link:"https://..." }  */
 const PROJECTS = [
-  { cat:"Economics", title:"Saudi Inflation & Cost of Living",
-    blurb:"A one-page Power BI dashboard on Saudi inflation from Jan 2024 to Oct 2026, built on official GASTAT data. It tracks the headline rate, breaks inflation down by division and shows how housing rents drive prices and are now cooling.",
-    img:"images/saudi-inflation-en.jpg", tools:["Power BI","DAX","Power Query","GASTAT data"],
-    file:"files/saudi-inflation-dashboard-en.zip" },
-  { cat:"Economics", badge:"اقتصاد", lang:"ar", title:"التضخم وتكلفة المعيشة في السعودية",
-    blurb:"لوحة Power BI في صفحة واحدة عن التضخم في السعودية من يناير 2024 إلى أكتوبر 2026، مبنية على بيانات الهيئة العامة للإحصاء. تعرض معدل التضخم العام، وتفصّله حسب الأقسام، وتوضح كيف تقود الإيجارات الأسعار وكيف بدأت تتباطأ.",
-    img:"images/saudi-inflation-ar.jpg", tools:["Power BI","DAX","Power Query","بيانات الهيئة العامة للإحصاء"],
-    file:"files/saudi-inflation-dashboard-ar.zip" }
+  { cat:"Economics",
+    en:{ cat:"Economics", title:"Saudi Inflation & Cost of Living",
+      blurb:"A one-page Power BI dashboard on Saudi inflation from Jan 2024 to Oct 2026, built on official GASTAT data. It tracks the headline rate, breaks inflation down by division and shows how housing rents drive prices and are now cooling.",
+      img:"images/saudi-inflation-en.jpg", tools:["Power BI","DAX","Power Query","GASTAT data"], file:"files/saudi-inflation-dashboard-en.zip" },
+    ar:{ cat:"اقتصاد", title:"التضخم وتكلفة المعيشة في السعودية",
+      blurb:"لوحة Power BI في صفحة واحدة عن التضخم في السعودية من يناير 2024 إلى أكتوبر 2026، مبنية على بيانات الهيئة العامة للإحصاء. تعرض معدل التضخم العام، وتفصّله حسب الأقسام، وتوضح كيف تقود الإيجارات الأسعار وكيف بدأت تتباطأ.",
+      img:"images/saudi-inflation-ar.jpg", tools:["Power BI","DAX","Power Query","بيانات الهيئة العامة للإحصاء"], file:"files/saudi-inflation-dashboard-ar.zip" } },
+  { cat:"Retail",
+    en:{ cat:"Retail", title:"Saudi Wholesale & Retail Trade",
+      blurb:"A one-page Power BI dashboard on Saudi wholesale and retail trade through Q3 2026, built on official GASTAT data. It compares operating revenue, e-commerce sales and employee compensation by activity, and shows how the online sales boom is cooling while retail wages grow faster than retail sales.",
+      img:"images/saudi-retail-trade-en.jpg", tools:["Power BI","DAX","Power Query","GASTAT data"], file:"files/saudi-retail-trade-dashboard-en.zip" },
+    ar:{ cat:"تجزئة", title:"تجارة الجملة والتجزئة في السعودية",
+      blurb:"لوحة Power BI في صفحة واحدة عن تجارة الجملة والتجزئة في السعودية حتى الربع الثالث 2026، مبنية على بيانات الهيئة العامة للإحصاء. تقارن الإيرادات التشغيلية والمبيعات الإلكترونية وتعويضات المشتغلين حسب النشاط، وتوضح كيف بدأت طفرة الشراء الإلكتروني تهدأ بينما تنمو رواتب التجزئة أسرع من مبيعاتها.",
+      img:"images/saudi-retail-trade-ar.jpg", tools:["Power BI","DAX","Power Query","بيانات الهيئة العامة للإحصاء"], file:"files/saudi-retail-trade-dashboard-ar.zip" } }
 ];
 
 const WORDS=["Power BI dashboards","SQL reports","clean, validated data","businesses from zero"];
@@ -240,16 +247,18 @@ function renderProjects(){
   const cats=[...new Set(PROJECTS.map(p=>p.cat).filter(Boolean))];
   $("seg").style.display=cats.length>1?"":"none";
   $("seg").innerHTML=["all",...cats].map(c=>`<button data-f="${esc(c)}" class="${filter===c?"on":""}">${c==="all"?"All":esc(c)}</button>`).join("");
-  let html=PROJECTS.map((p,i)=>({p,i})).filter(x=>filter==="all"||x.p.cat===filter).map(({p,i})=>`<button class="glass card" data-p="${i}"${p.lang==="ar"?' dir="rtl" lang="ar"':""}><div class="shot">${p.img?`<img src="${esc(p.img)}" alt="${esc(p.title)}" loading="lazy">`:soonSvg}${(p.badge||p.cat)?`<span class="badge">${esc(p.badge||p.cat)}</span>`:""}</div><div class="cb"><h4>${esc(p.title)}</h4><p>${esc(p.blurb)}</p><div class="tags">${tags(p)}</div></div></button>`).join("");
+  let html=PROJECTS.map((p,i)=>({p,i})).filter(x=>filter==="all"||x.p.cat===filter).map(({p,i})=>{const v=p.en;return `<button class="glass card" data-p="${i}"><div class="shot">${v.img?`<img src="${esc(v.img)}" alt="${esc(v.title)}" loading="lazy">`:soonSvg}<span class="badge">EN · ع</span></div><div class="cb"><h4>${esc(v.title)}</h4><p>${esc(v.blurb)}</p><div class="tags">${tags(v)}</div></div></button>`}).join("");
   html+=Array.from({length:Math.max(0,3-PROJECTS.length)},()=>`<div class="glass card soon"><div class="shot">${soonSvg}</div><div class="cb"><h4>New project coming soon</h4><p>This space is being prepared for an upcoming dashboard.</p><div class="bar" style="width:70%"></div><div class="bar" style="width:45%"></div></div></div>`).join("");
   $("grid").innerHTML=html;
 }
-function openSheet(i){
+function openSheet(i,lang){
   const p=PROJECTS[i];if(!p)return;
-  const ar=p.lang==="ar",sb=$("sheetBody");
+  lang=lang==="ar"?"ar":"en";
+  const v=p[lang],ar=lang==="ar",sb=$("sheetBody");
   if(ar){sb.setAttribute("dir","rtl");sb.setAttribute("lang","ar")}else{sb.removeAttribute("dir");sb.removeAttribute("lang")}
-  const acts=(p.link?`<a class="btn p" href="${esc(p.link)}" target="_blank" rel="noopener">${ar?"فتح التقرير المباشر":"Open live report"}</a>`:"")+(p.file?`<a class="btn${p.link?"":" p"}" href="${esc(p.file)}" download>${ar?"تحميل مشروع Power BI":"Download Power BI project"}</a>`:"");
-  sb.innerHTML=`${(p.badge||p.cat)?`<p class="eye">${esc(p.badge||p.cat)}</p>`:""}<h2>${esc(p.title)}</h2><p class="sub" style="margin:0">${esc(p.blurb)}</p>${p.img?`<img src="${esc(p.img)}" alt="${esc(p.title)}">`:""}<div class="tags" style="margin-bottom:18px">${tags(p)}</div>${acts?`<div class="acts">${acts}</div>`:""}`;
+  const toggle=`<div class="lt" dir="ltr"><div class="seg glass" role="group" aria-label="Language"><button data-lang="en" data-i="${i}" class="${ar?"":"on"}" aria-pressed="${!ar}">English</button><button data-lang="ar" data-i="${i}" class="${ar?"on":""}" aria-pressed="${ar}" lang="ar">العربية</button></div></div>`;
+  const acts=(v.link?`<a class="btn p" href="${esc(v.link)}" target="_blank" rel="noopener">${ar?"فتح التقرير المباشر":"Open live report"}</a>`:"")+(v.file?`<a class="btn${v.link?"":" p"}" href="${esc(v.file)}" download>${ar?"تحميل مشروع Power BI":"Download Power BI project"}</a>`:"");
+  sb.innerHTML=`${toggle}${v.cat?`<p class="eye">${esc(v.cat)}</p>`:""}<h2>${esc(v.title)}</h2><p class="sub" style="margin:0">${esc(v.blurb)}</p>${v.img?`<img src="${esc(v.img)}" alt="${esc(v.title)}">`:""}<div class="tags" style="margin-bottom:18px">${tags(v)}</div>${acts?`<div class="acts">${acts}</div>`:""}`;
   $("sheet").classList.add("on");$("scrim").classList.add("on");
 }
 function closeSheet(){$("sheet").classList.remove("on");$("scrim").classList.remove("on")}
@@ -272,7 +281,8 @@ $("waA").href="https://wa.me/"+CONFIG.whatsapp;
 if(CONFIG.linkedin)$("liA").href=CONFIG.linkedin;else $("liA").style.display="none";
 
 $("seg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;filter=b.dataset.f;renderProjects()});
-$("grid").addEventListener("click",e=>{const c=e.target.closest("[data-p]");if(c)openSheet(+c.dataset.p)});
+$("grid").addEventListener("click",e=>{const c=e.target.closest("[data-p]");if(c)openSheet(+c.dataset.p,"en")});
+$("sheetBody").addEventListener("click",e=>{const b=e.target.closest("[data-lang]");if(b)openSheet(+b.dataset.i,b.dataset.lang)});
 $("x").addEventListener("click",closeSheet);$("scrim").addEventListener("click",closeSheet);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
 $("copyMail").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(CONFIG.email);toast("Email copied ✓")}catch(e){toast(CONFIG.email)}});
