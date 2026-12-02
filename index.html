@@ -18,6 +18,9 @@
 html{scroll-behavior:smooth;scroll-padding-top:96px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,-apple-system,"SF Pro Text","Segoe UI",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 [dir=rtl] body{font-family:"IBM Plex Sans Arabic",Inter,system-ui,sans-serif}
+[lang=ar]{font-family:"IBM Plex Sans Arabic",Inter,system-ui,sans-serif}
+.sheet .acts{display:flex;flex-wrap:wrap;gap:10px}
+#sheetBody[dir=rtl]>.eye:first-child{margin-right:56px}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 :focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:10px}
@@ -215,7 +218,16 @@ const CONFIG = {
 
 /* ===== Projects: add one object per project =====
 { cat:"HR", title:"...", blurb:"...", img:"images/p1.png", tools:["Power BI","SQL","DAX"], link:"https://..." }  */
-const PROJECTS = [];
+const PROJECTS = [
+  { cat:"Economics", title:"Saudi Inflation & Cost of Living",
+    blurb:"A one-page Power BI dashboard on Saudi inflation from Jan 2024 to Oct 2026, built on official GASTAT data. It tracks the headline rate, breaks inflation down by division and shows how housing rents drive prices and are now cooling.",
+    img:"images/saudi-inflation-en.jpg", tools:["Power BI","DAX","Power Query","GASTAT data"],
+    file:"files/saudi-inflation-dashboard-en.zip" },
+  { cat:"Economics", badge:"اقتصاد", lang:"ar", title:"التضخم وتكلفة المعيشة في السعودية",
+    blurb:"لوحة Power BI في صفحة واحدة عن التضخم في السعودية من يناير 2024 إلى أكتوبر 2026، مبنية على بيانات الهيئة العامة للإحصاء. تعرض معدل التضخم العام، وتفصّله حسب الأقسام، وتوضح كيف تقود الإيجارات الأسعار وكيف بدأت تتباطأ.",
+    img:"images/saudi-inflation-ar.jpg", tools:["Power BI","DAX","Power Query","بيانات الهيئة العامة للإحصاء"],
+    file:"files/saudi-inflation-dashboard-ar.zip" }
+];
 
 const WORDS=["Power BI dashboards","SQL reports","clean, validated data","businesses from zero"];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -228,13 +240,16 @@ function renderProjects(){
   const cats=[...new Set(PROJECTS.map(p=>p.cat).filter(Boolean))];
   $("seg").style.display=cats.length>1?"":"none";
   $("seg").innerHTML=["all",...cats].map(c=>`<button data-f="${esc(c)}" class="${filter===c?"on":""}">${c==="all"?"All":esc(c)}</button>`).join("");
-  let html=PROJECTS.map((p,i)=>({p,i})).filter(x=>filter==="all"||x.p.cat===filter).map(({p,i})=>`<button class="glass card" data-p="${i}"><div class="shot">${p.img?`<img src="${esc(p.img)}" alt="" loading="lazy">`:soonSvg}${p.cat?`<span class="badge">${esc(p.cat)}</span>`:""}</div><div class="cb"><h4>${esc(p.title)}</h4><p>${esc(p.blurb)}</p><div class="tags">${tags(p)}</div></div></button>`).join("");
+  let html=PROJECTS.map((p,i)=>({p,i})).filter(x=>filter==="all"||x.p.cat===filter).map(({p,i})=>`<button class="glass card" data-p="${i}"${p.lang==="ar"?' dir="rtl" lang="ar"':""}><div class="shot">${p.img?`<img src="${esc(p.img)}" alt="${esc(p.title)}" loading="lazy">`:soonSvg}${(p.badge||p.cat)?`<span class="badge">${esc(p.badge||p.cat)}</span>`:""}</div><div class="cb"><h4>${esc(p.title)}</h4><p>${esc(p.blurb)}</p><div class="tags">${tags(p)}</div></div></button>`).join("");
   html+=Array.from({length:Math.max(0,3-PROJECTS.length)},()=>`<div class="glass card soon"><div class="shot">${soonSvg}</div><div class="cb"><h4>New project coming soon</h4><p>This space is being prepared for an upcoming dashboard.</p><div class="bar" style="width:70%"></div><div class="bar" style="width:45%"></div></div></div>`).join("");
   $("grid").innerHTML=html;
 }
 function openSheet(i){
   const p=PROJECTS[i];if(!p)return;
-  $("sheetBody").innerHTML=`${p.cat?`<p class="eye">${esc(p.cat)}</p>`:""}<h2>${esc(p.title)}</h2><p class="sub" style="margin:0">${esc(p.blurb)}</p>${p.img?`<img src="${esc(p.img)}" alt="">`:""}<div class="tags" style="margin-bottom:18px">${tags(p)}</div>${p.link?`<a class="btn p" href="${esc(p.link)}" target="_blank" rel="noopener">Open live report</a>`:""}`;
+  const ar=p.lang==="ar",sb=$("sheetBody");
+  if(ar){sb.setAttribute("dir","rtl");sb.setAttribute("lang","ar")}else{sb.removeAttribute("dir");sb.removeAttribute("lang")}
+  const acts=(p.link?`<a class="btn p" href="${esc(p.link)}" target="_blank" rel="noopener">${ar?"فتح التقرير المباشر":"Open live report"}</a>`:"")+(p.file?`<a class="btn${p.link?"":" p"}" href="${esc(p.file)}" download>${ar?"تحميل مشروع Power BI":"Download Power BI project"}</a>`:"");
+  sb.innerHTML=`${(p.badge||p.cat)?`<p class="eye">${esc(p.badge||p.cat)}</p>`:""}<h2>${esc(p.title)}</h2><p class="sub" style="margin:0">${esc(p.blurb)}</p>${p.img?`<img src="${esc(p.img)}" alt="${esc(p.title)}">`:""}<div class="tags" style="margin-bottom:18px">${tags(p)}</div>${acts?`<div class="acts">${acts}</div>`:""}`;
   $("sheet").classList.add("on");$("scrim").classList.add("on");
 }
 function closeSheet(){$("sheet").classList.remove("on");$("scrim").classList.remove("on")}
